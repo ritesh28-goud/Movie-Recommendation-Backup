@@ -2,12 +2,14 @@
 import streamlit as st
 import pandas as pd
 from pathlib import Path
+import urllib.request
+import zipfile
+
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import accuracy_score
-import urllib.request
-import zipfile
+
 st.set_page_config(
     page_title="Spam Email Classifier",
     page_icon="📧",
@@ -15,21 +17,19 @@ st.set_page_config(
 )
 
 @st.cache_resource
+def train_model():
     path = Path(__file__).parent / "dataset" / "SMSSpamCollection"
 
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
 
         url = "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
-
         zip_path = path.parent / "dataset.zip"
 
         urllib.request.urlretrieve(url, zip_path)
 
         with zipfile.ZipFile(zip_path, "r") as z:
             z.extract("SMSSpamCollection", path.parent)
-
-    path = Path(__file__).parent / "dataset" / "SMSSpamCollection"
 
     df = pd.read_csv(
         path,
@@ -67,8 +67,7 @@ st.title("📧 Spam Email Classifier")
 st.subheader("AI Powered Spam Detection System")
 
 st.write(
-    "Enter a message below to check whether "
-    "it is spam or not spam."
+    "Enter a message below to check whether it is spam or not spam."
 )
 
 col1, col2 = st.columns(2)
